@@ -21,6 +21,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.guicedee.modules.representations</groupId>
+            <artifactId>json-representation</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.activity-master</groupId>
             <artifactId>mail-master</artifactId>
             <version>${project.version}</version>
