@@ -22,18 +22,27 @@ final class CommunicationsTestFixture {
     UUID enterpriseId, actorId, recipientId, outsiderId, token;
     NotificationScopedFixture grants;
     private final java.util.Map<UUID, UUID> tokens = new java.util.HashMap<>();
-    UUID tokenFor(UUID party) { return tokens.get(party); }
-    private Uni<Void> enableConversation(Mutiny.StatelessSession session,
+
+    UUID tokenFor(UUID party) {
+        return tokens.get(party);
+    }
+
+    private Uni<Void> enableConversation(
+            Mutiny.StatelessSession session,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
             com.guicedee.activitymaster.fsdm.plugins.PluginModels.Identity user) {
-        return IGuiceContext.get(com.guicedee.activitymaster.conversations.ConversationSystem.class).getSystem(session, enterprise)
+        return IGuiceContext.get(com.guicedee.activitymaster.conversations.ConversationSystem.class)
+                .getSystem(session, enterprise)
                 .chain(conversation -> PluginTestFixture.enable(session, conversation, user));
     }
+
     private static CommunicationsTestFixture instance;
+
     static synchronized CommunicationsTestFixture get() {
         if (instance == null) instance = new CommunicationsTestFixture();
         return instance;
     }
+
     private CommunicationsTestFixture() {
         // Vert.x context-local keys must be registered before creating any contexts.
         new com.guicedee.client.scopes.CallScoper();
@@ -51,28 +60,46 @@ final class CommunicationsTestFixture {
         System.setProperty("FSDM_SSL_MODE", "disable");
         ActivityMasterConfiguration.get().setApplicationEnterpriseName(ENTERPRISE);
         IGuiceContext.instance();
-        Mutiny.SessionFactory factory = IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")));
+        Mutiny.SessionFactory factory =
+                IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")));
         service = IGuiceContext.get(IForumService.class);
         IEnterpriseService<?> enterprises = IGuiceContext.get(IEnterpriseService.class);
-        factory.withStatelessSession(session -> enterprises.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"))
-                .await().atMost(Duration.ofMinutes(5));
-        factory.withStatelessTransaction(session -> enterprises.getEnterprise(session, ENTERPRISE)
-                .chain(e -> enterprises.loadUpdates(session, e))).await().atMost(Duration.ofMinutes(5));
+        factory.withStatelessSession(
+                        session -> enterprises.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"))
+                .await()
+                .atMost(Duration.ofMinutes(5));
+        factory.withStatelessTransaction(session ->
+                        enterprises.getEnterprise(session, ENTERPRISE).chain(e -> enterprises.loadUpdates(session, e)))
+                .await()
+                .atMost(Duration.ofMinutes(5));
         run(c -> {
             enterpriseId = c.getItem2().getId();
-            return PluginTestFixture.user(c.getItem1(), c.getItem2()).chain(actor -> {
-                actorId = actor.partyId(); token = actor.identityToken(); tokens.put(actor.partyId(), actor.identityToken());
-                return enableConversation(c.getItem1(), c.getItem2(), actor);
-            }).chain(() -> PluginTestFixture.user(c.getItem1(), c.getItem2())).chain(recipient -> {
-                recipientId = recipient.partyId(); tokens.put(recipient.partyId(), recipient.identityToken());
-                return enableConversation(c.getItem1(), c.getItem2(), recipient);
-            }).chain(() -> PluginTestFixture.user(c.getItem1(), c.getItem2())).chain(outsider -> {
-                outsiderId = outsider.partyId(); tokens.put(outsider.partyId(), outsider.identityToken());
-                return enableConversation(c.getItem1(), c.getItem2(), outsider);
-            });
+            return PluginTestFixture.user(c.getItem1(), c.getItem2())
+                    .chain(actor -> {
+                        actorId = actor.partyId();
+                        token = actor.identityToken();
+                        tokens.put(actor.partyId(), actor.identityToken());
+                        return enableConversation(c.getItem1(), c.getItem2(), actor);
+                    })
+                    .chain(() -> PluginTestFixture.user(c.getItem1(), c.getItem2()))
+                    .chain(recipient -> {
+                        recipientId = recipient.partyId();
+                        tokens.put(recipient.partyId(), recipient.identityToken());
+                        return enableConversation(c.getItem1(), c.getItem2(), recipient);
+                    })
+                    .chain(() -> PluginTestFixture.user(c.getItem1(), c.getItem2()))
+                    .chain(outsider -> {
+                        outsiderId = outsider.partyId();
+                        tokens.put(outsider.partyId(), outsider.identityToken());
+                        return enableConversation(c.getItem1(), c.getItem2(), outsider);
+                    });
         });
-        UUID notificationSystem = SessionUtils.withActivityMaster(ENTERPRISE, NotificationSystem.NAME,
-                c -> Uni.createFrom().item(c.getItem3().getId())).await().atMost(Duration.ofMinutes(2));
+        UUID notificationSystem = SessionUtils.withActivityMaster(
+                        ENTERPRISE,
+                        NotificationSystem.NAME,
+                        c -> Uni.createFrom().item(c.getItem3().getId()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         grants = new NotificationScopedFixture(database, notificationSystem, enterpriseId, token);
         try {
             grants.install();
@@ -81,17 +108,30 @@ final class CommunicationsTestFixture {
             grants.actorRead(actorId);
             grants.actorRead(recipientId);
             grants.actorRead(outsiderId);
-            new NotificationScopedFixture(database, notificationSystem, enterpriseId, tokenFor(recipientId)).actorRead(recipientId);
-            new NotificationScopedFixture(database, notificationSystem, enterpriseId, tokenFor(outsiderId)).actorRead(outsiderId);
-        } catch (Exception failure) { throw new IllegalStateException(failure); }
-
+            new NotificationScopedFixture(database, notificationSystem, enterpriseId, tokenFor(recipientId))
+                    .actorRead(recipientId);
+            new NotificationScopedFixture(database, notificationSystem, enterpriseId, tokenFor(outsiderId))
+                    .actorRead(outsiderId);
+        } catch (Exception failure) {
+            throw new IllegalStateException(failure);
+        }
     }
 
-    <T> T run(Function<Tuple4<Mutiny.StatelessSession,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems<?, ?>, UUID[]>, Uni<T>> work) {
+    <T> T run(
+            Function<
+                            Tuple4<
+                                    Mutiny.StatelessSession,
+                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise
+                                                    .IEnterprise<
+                                            ?, ?>,
+                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems
+                                                    .ISystems<
+                                            ?, ?>,
+                                    UUID[]>,
+                            Uni<T>>
+                    work) {
         return SessionUtils.withActivityMaster(ENTERPRISE, ForumSystem.NAME, work)
-                .await().atMost(Duration.ofMinutes(2));
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
-
 }

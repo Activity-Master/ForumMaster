@@ -27,65 +27,62 @@ import java.util.Properties;
  */
 @EntityManager(value = "ActivityMaster-Test", defaultEm = true)
 public class PostgreSQLTestDBModule extends DatabaseModule<PostgreSQLTestDBModule>
-		implements IGuiceModule<PostgreSQLTestDBModule>
-{
-	static final PostgreSQLContainer<?> DATABASE = new PostgreSQLContainer<>("postgres:17-alpine")
-			.withDatabaseName("fsdm")
-			.withUsername("postgres")
-			.withPassword("postgres");
+        implements IGuiceModule<PostgreSQLTestDBModule> {
+    static final PostgreSQLContainer<?> DATABASE = new PostgreSQLContainer<>("postgres:17-alpine")
+            .withDatabaseName("fsdm")
+            .withUsername("postgres")
+            .withPassword("postgres");
 
-	static
-	{
-		DATABASE.start();
-		try
-		{
-			FsdmSchema.forEachScript((script, sql) -> {
-				DATABASE.copyFileToContainer(Transferable.of(sql.getBytes(StandardCharsets.UTF_8)),
-						"/tmp/" + script);
-				var result = DATABASE.execInContainer("psql", "-v", "ON_ERROR_STOP=1", "-U", DATABASE.getUsername(),
-						"-d", DATABASE.getDatabaseName(), "-f", "/tmp/" + script);
-				if (result.getExitCode() != 0)
-				{
-					throw new IllegalStateException("psql failed on " + script + ": " + result.getStderr());
-				}
-			});
-		}
-		catch (RuntimeException e)
-		{
-			DATABASE.stop();
-			throw new ExceptionInInitializerError(e);
-		}
-	}
+    static {
+        DATABASE.start();
+        try {
+            FsdmSchema.forEachScript((script, sql) -> {
+                DATABASE.copyFileToContainer(Transferable.of(sql.getBytes(StandardCharsets.UTF_8)), "/tmp/" + script);
+                var result = DATABASE.execInContainer(
+                        "psql",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-U",
+                        DATABASE.getUsername(),
+                        "-d",
+                        DATABASE.getDatabaseName(),
+                        "-f",
+                        "/tmp/" + script);
+                if (result.getExitCode() != 0) {
+                    throw new IllegalStateException("psql failed on " + script + ": " + result.getStderr());
+                }
+            });
+        } catch (RuntimeException e) {
+            DATABASE.stop();
+            throw new ExceptionInInitializerError(e);
+        }
+    }
 
-	@Override
-	protected String getPersistenceUnitName()
-	{
-		return "ActivityMaster-Test";
-	}
+    @Override
+    protected String getPersistenceUnitName() {
+        return "ActivityMaster-Test";
+    }
 
-	@Override
-	protected String getJndiMapping()
-	{
-		return "jdbc:activitymaster-test";
-	}
+    @Override
+    protected String getJndiMapping() {
+        return "jdbc:activitymaster-test";
+    }
 
-	@Override
-	public Integer sortOrder()
-	{
-		return 10;
-	}
+    @Override
+    public Integer sortOrder() {
+        return 10;
+    }
 
-	@Override
-	protected ConnectionBaseInfo getConnectionBaseInfo(PersistenceUnitDescriptor unit, Properties properties)
-	{
-		var info = new PostgresConnectionBaseInfo();
-		info.setServerName(DATABASE.getHost());
-		info.setPort(String.valueOf(DATABASE.getFirstMappedPort()));
-		info.setDatabaseName(DATABASE.getDatabaseName());
-		info.setUsername(DATABASE.getUsername());
-		info.setPassword(DATABASE.getPassword());
-		info.setDefaultConnection(true);
-		info.setReactive(true);
-		return info;
-	}
+    @Override
+    protected ConnectionBaseInfo getConnectionBaseInfo(PersistenceUnitDescriptor unit, Properties properties) {
+        var info = new PostgresConnectionBaseInfo();
+        info.setServerName(DATABASE.getHost());
+        info.setPort(String.valueOf(DATABASE.getFirstMappedPort()));
+        info.setDatabaseName(DATABASE.getDatabaseName());
+        info.setUsername(DATABASE.getUsername());
+        info.setPassword(DATABASE.getPassword());
+        info.setDefaultConnection(true);
+        info.setReactive(true);
+        return info;
+    }
 }

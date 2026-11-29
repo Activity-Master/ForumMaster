@@ -9,7 +9,8 @@ public interface ForumIdentityProvider {
     Uni<ForumIdentity> current();
 
     final class Deny implements ForumIdentityProvider {
-        @Override public Uni<ForumIdentity> current() {
+        @Override
+        public Uni<ForumIdentity> current() {
             return Uni.createFrom().failure(new SecurityException("Authenticated forum identity required"));
         }
     }

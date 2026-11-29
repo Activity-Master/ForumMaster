@@ -19,10 +19,11 @@ open module activity.master.forum.tests {
     requires io.vertx.sql.client.pg;
     requires jakarta.ws.rs;
 
-    provides IGuiceModule with com.guicedee.activitymaster.forums.test.PostgreSQLTestDBModule,
-        com.guicedee.activitymaster.forums.test.CommunicationsTestHost;
-    provides com.guicedee.vertx.web.spi.VertxRouterConfigurator
-        with com.guicedee.activitymaster.forums.test.CommunicationsTestHost.Authentication;
-    provides com.guicedee.vertx.web.spi.VertxHttpServerConfigurator
-        with com.guicedee.activitymaster.forums.test.CommunicationsTestHost.ServerCapture;
+    provides IGuiceModule with
+            com.guicedee.activitymaster.forums.test.PostgreSQLTestDBModule,
+            com.guicedee.activitymaster.forums.test.CommunicationsTestHost;
+    provides com.guicedee.vertx.web.spi.VertxRouterConfigurator with
+            com.guicedee.activitymaster.forums.test.CommunicationsTestHost.Authentication;
+    provides com.guicedee.vertx.web.spi.VertxHttpServerConfigurator with
+            com.guicedee.activitymaster.forums.test.CommunicationsTestHost.ServerCapture;
 }

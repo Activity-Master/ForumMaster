@@ -24,43 +24,68 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CommunicationsTestHost extends AbstractModule implements IGuiceModule<CommunicationsTestHost> {
     private static final Map<String, NotificationIdentity> CREDENTIALS = new ConcurrentHashMap<>();
     static volatile HttpServer server;
+
     static String issue(NotificationIdentity identity) {
         String credential = UUID.randomUUID().toString();
         CREDENTIALS.put(credential, identity);
         return credential;
     }
-    @Override protected void configure() {
+
+    @Override
+    protected void configure() {
         bind(ForumIdentityProvider.class).to(ForumProvider.class);
         bind(ConversationIdentityProvider.class).to(ConversationProvider.class);
         bind(NotificationIdentityProvider.class).to(NotificationProvider.class);
     }
+
     private static NotificationIdentity identity() {
-        RoutingContext context = (RoutingContext) IGuiceContext.get(CallScopeProperties.class).getProperties().get("RoutingContext");
+        RoutingContext context = (RoutingContext)
+                IGuiceContext.get(CallScopeProperties.class).getProperties().get("RoutingContext");
         return context == null ? null : context.get("verifiedCommunicationsIdentity");
     }
+
     public static final class ForumProvider implements ForumIdentityProvider {
-        @Override public Uni<ForumIdentity> current() {
+        @Override
+        public Uni<ForumIdentity> current() {
             NotificationIdentity i = identity();
-            return i == null ? new ForumIdentityProvider.Deny().current()
-                    : Uni.createFrom().item(new ForumIdentity(i.partyId(), i.enterpriseId(), i.context(), i.identityToken(), i.plugin()));
+            return i == null
+                    ? new ForumIdentityProvider.Deny().current()
+                    : Uni.createFrom()
+                            .item(new ForumIdentity(
+                                    i.partyId(), i.enterpriseId(), i.context(), i.identityToken(), i.plugin()));
         }
     }
+
     public static final class ConversationProvider implements ConversationIdentityProvider {
-        @Override public Uni<ConversationIdentity> current() {
+        @Override
+        public Uni<ConversationIdentity> current() {
             NotificationIdentity i = identity();
-            return i == null ? new ConversationIdentityProvider.Deny().current()
-                    : Uni.createFrom().item(new ConversationIdentity(i.partyId(), i.enterpriseId(), i.context(), i.identityToken()));
+            return i == null
+                    ? new ConversationIdentityProvider.Deny().current()
+                    : Uni.createFrom()
+                            .item(new ConversationIdentity(
+                                    i.partyId(), i.enterpriseId(), i.context(), i.identityToken()));
         }
     }
+
     public static final class NotificationProvider implements NotificationIdentityProvider {
-        @Override public Uni<NotificationIdentity> current() {
+        @Override
+        public Uni<NotificationIdentity> current() {
             NotificationIdentity i = identity();
-            return i == null ? new NotificationIdentityProvider.Deny().current() : Uni.createFrom().item(i);
+            return i == null
+                    ? new NotificationIdentityProvider.Deny().current()
+                    : Uni.createFrom().item(i);
         }
     }
+
     public static final class Authentication implements VertxRouterConfigurator<Authentication> {
-        @Override public Integer sortOrder() { return Integer.MIN_VALUE + 75; }
-        @Override public Router builder(Router router) {
+        @Override
+        public Integer sortOrder() {
+            return Integer.MIN_VALUE + 75;
+        }
+
+        @Override
+        public Router builder(Router router) {
             router.route().handler(context -> {
                 String credential = context.request().getHeader("X-Communications-Test-Credential");
                 NotificationIdentity i = credential == null ? null : CREDENTIALS.get(credential);
@@ -70,7 +95,12 @@ public final class CommunicationsTestHost extends AbstractModule implements IGui
             return router;
         }
     }
+
     public static final class ServerCapture implements VertxHttpServerConfigurator {
-        @Override public HttpServer builder(HttpServer builder) { server = builder; return builder; }
+        @Override
+        public HttpServer builder(HttpServer builder) {
+            server = builder;
+            return builder;
+        }
     }
 }
