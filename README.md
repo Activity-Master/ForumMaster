@@ -68,7 +68,7 @@ and supplies the shared transaction automatically.
 
 ## GraphQL
 
-`ForumGraphQLSchemaProvider` contributes typed operations to the host's GuicedEE
+`ForumGraphQLSchemaProvider` contributes typed operations to the host's Guiced
 GraphQL endpoint, normally `/graphql`. JPMS and `META-INF/services` both register
 the provider. Add `forum-master` to the host; its REST and GraphQL adapters share
 `ForumApi`, the verified identity providers and the existing FSDM storage.
