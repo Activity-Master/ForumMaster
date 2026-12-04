@@ -1,0 +1,76 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.forums.ForumApi",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.guicedee.activitymaster.forums.ForumIdentityProvider",
+            "com.guicedee.activitymaster.forums.IForumService",
+            "com.guicedee.activitymaster.notifications.INotificationService",
+            "com.guicedee.activitymaster.notifications.channels.NotificationDispatcher",
+            "com.guicedee.activitymaster.notifications.NotificationIdentityProvider"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "plugins"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.forums.ForumInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.forums.ForumService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "flags"
+        },
+        {
+          "name": "security"
+        },
+        {
+          "name": "plugins"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.forums.ForumSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "systems"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.forums.graphql.ForumGraphQLSchemaProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ]
+}
